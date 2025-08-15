@@ -8,7 +8,7 @@ const CHART_COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#0088FE'];
 
 const tooltipStyle = {
     backgroundColor: 'hsl(var(--card))',
-    color: 'hsl(var(--card-foreground))',
+    color: '#ffffff',
     border: '1px solid hsl(var(--border))',
     borderRadius: 'var(--radius)',
 };
