@@ -6,6 +6,14 @@ import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 
 const CHART_COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#0088FE'];
 
+const tooltipStyle = {
+    backgroundColor: 'hsl(var(--background))',
+    color: 'hsl(var(--foreground))',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: 'var(--radius)',
+};
+
+
 export function SubjectAveragesChart({ data }: { data: any[] }) {
     return (
         <Card>
@@ -19,9 +27,9 @@ export function SubjectAveragesChart({ data }: { data: any[] }) {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="subject" />
                         <YAxis />
-                        <Tooltip />
+                        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'hsl(var(--muted))' }} />
                         <Legend />
-                        <Bar dataKey="average" fill="#8884d8" name="Average Mark" />
+                        <Bar dataKey="average" fill="hsl(var(--primary))" name="Average Mark" />
                     </BarChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -42,9 +50,9 @@ export function PassPercentageChart({ data }: { data: any[] }) {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="subject" />
                         <YAxis />
-                        <Tooltip />
+                        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: 'hsl(var(--muted))' }} />
                         <Legend />
-                        <Line type="monotone" dataKey="passPercentage" stroke="#82ca9d" name="Pass %" />
+                        <Line type="monotone" dataKey="passPercentage" stroke="hsl(var(--primary))" name="Pass %" />
                     </LineChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -68,7 +76,7 @@ export function FailureDistributionChart({ data }: { data: any[] }) {
                             cy="50%"
                             labelLine={false}
                             outerRadius={80}
-                            fill="#8884d8"
+                            fill="hsl(var(--primary))"
                             dataKey="value"
                             nameKey="name"
                             label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
@@ -77,7 +85,7 @@ export function FailureDistributionChart({ data }: { data: any[] }) {
                                 <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                             ))}
                         </Pie>
-                         <Tooltip />
+                         <Tooltip contentStyle={tooltipStyle} />
                         <Legend />
                     </PieChart>
                 </ResponsiveContainer>
