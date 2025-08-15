@@ -40,8 +40,8 @@ const formSchema = z.object({
   topics: z.string().min(1, { message: 'Please enter at least one topic.' }),
   description: z
     .string()
-    .min(100, { message: 'Description must be at least 100 characters.' })
-    .max(500, { message: 'Description must be at most 500 characters.' }),
+    .max(500, { message: 'Description must be at most 500 characters.' })
+    .optional(),
   questionTypes: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: 'You have to select at least one question type.',
   }),
@@ -128,10 +128,10 @@ export default function QuizGeneratorPage() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quiz Description</FormLabel>
+                    <FormLabel>Quiz Description (Optional)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Provide context for the AI to generate relevant questions (100-500 characters)."
+                        placeholder="Provide context for the AI to generate relevant questions (max 500 characters)."
                         className="resize-none"
                         {...field}
                       />
@@ -171,7 +171,7 @@ export default function QuizGeneratorPage() {
                                   checked={field.value?.includes(item.id)}
                                   onCheckedChange={(checked) => {
                                     return checked
-                                      ? field.onChange([...field.value, item.id])
+                                      ? field.onChange([...(field.value || []), item.id])
                                       : field.onChange(
                                           field.value?.filter(
                                             (value) => value !== item.id

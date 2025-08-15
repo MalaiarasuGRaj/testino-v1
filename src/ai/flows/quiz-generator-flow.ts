@@ -24,7 +24,7 @@ import {
 // Zod schema for the form input
 const QuizFormValuesSchema = z.object({
   topics: z.string().min(1),
-  description: z.string().min(100).max(500),
+  description: z.string().max(500).optional(),
   questionTypes: z.array(z.string()).min(1),
   difficulty: z.enum(['Easy', 'Medium', 'Hard', 'Mixed']),
   numQuestions: z.number().int().min(10).max(100),
@@ -72,7 +72,9 @@ const generateQuizPrompt = ai.definePrompt({
     You are an expert in creating educational materials. Generate a quiz based on the following specifications:
 
     Topics: {{{topics}}}
+    {{#if description}}
     Description: {{{description}}}
+    {{/if}}
     Question Types: {{{questionTypes}}}
     Difficulty: {{{difficulty}}}
     Number of Questions: {{{numQuestions}}}
