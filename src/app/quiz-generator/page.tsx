@@ -26,8 +26,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { generateQuiz, Quiz, downloadDocx } from '@/ai/flows/quiz-generator-flow';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import { QuizPreview } from '@/components/quiz-preview';
+import Link from 'next/link';
 
 const questionTypes = [
   { id: 'mcq', label: 'MCQ' },
@@ -100,6 +101,12 @@ export default function QuizGeneratorPage() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+        <Link href="/" passHref>
+          <Button variant="outline" size="icon" className="h-8 w-8">
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+          </Button>
+        </Link>
         <h1 className="text-xl font-semibold">Quiz Generator</h1>
       </header>
       <main className="flex-1 p-4 md:p-6 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -247,23 +254,30 @@ export default function QuizGeneratorPage() {
           </Form>
         </div>
         <div className="lg:col-span-2">
-            <div className="h-full rounded-lg border border-dashed border-border p-4">
+            <div className="h-full rounded-lg border border-dashed border-border p-4 flex flex-col">
                  {isLoading && (
-                    <div className="flex flex-col items-center justify-center h-full">
+                    <div className="flex flex-col items-center justify-center h-full flex-grow">
                         <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
                         <p className="text-muted-foreground">Generating your quiz, please wait...</p>
                     </div>
                 )}
                 {!isLoading && !quiz && (
-                    <div className="flex flex-col items-center justify-center h-full">
+                    <div className="flex flex-col items-center justify-center h-full flex-grow">
                         <p className="text-muted-foreground">Your generated quiz will appear here.</p>
                     </div>
                 )}
                 {quiz && (
-                   <div className='relative'>
-                     <Button onClick={handleDownload} className='absolute top-0 right-0'>Download DOCX</Button>
-                     <QuizPreview quiz={quiz} />
-                   </div>
+                  <div className="flex flex-col h-full">
+                    <div className="flex justify-end mb-4">
+                      <Button onClick={handleDownload}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download DOCX
+                      </Button>
+                    </div>
+                    <div className="flex-grow overflow-y-auto">
+                      <QuizPreview quiz={quiz} />
+                    </div>
+                  </div>
                 )}
             </div>
         </div>
