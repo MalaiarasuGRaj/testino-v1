@@ -7,8 +7,8 @@ import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 const CHART_COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#0088FE'];
 
 const tooltipStyle = {
-    backgroundColor: 'hsl(var(--background))',
-    color: 'hsl(var(--foreground))',
+    backgroundColor: 'hsl(var(--card))',
+    color: 'hsl(var(--card-foreground))',
     border: '1px solid hsl(var(--border))',
     borderRadius: 'var(--radius)',
 };
