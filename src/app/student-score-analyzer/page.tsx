@@ -18,6 +18,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { generatePerformanceAnalysis, downloadPerformanceReportDocx } from '@/ai/flows/student-analyzer-flow';
 import { Separator } from '@/components/ui/separator';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 
 type Step = 'upload' | 'mapColumns' | 'report';
@@ -42,6 +51,7 @@ export default function StudentScoreAnalyzerPage() {
     const [error, setError] = useState<string | null>(null);
     const [fileName, setFileName] = useState('');
     const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+    const [isAlertDialogOpen, setIsAlertDialogOpen] = useState(false);
 
 
     const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -134,6 +144,7 @@ export default function StudentScoreAnalyzerPage() {
         try {
             const result = await generatePerformanceAnalysis(metrics);
             setAiAnalysis(result.analysisText);
+            setIsAlertDialogOpen(true);
         } catch (error) {
             console.error('Error generating AI analysis:', error);
             setError("Failed to generate AI analysis. Please try again.");
@@ -419,6 +430,19 @@ export default function StudentScoreAnalyzerPage() {
                     )}
                  </div>
             </main>
+             <AlertDialog open={isAlertDialogOpen} onOpenChange={setIsAlertDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Report Ready</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Your AI-powered performance report has been successfully generated. You can now download it.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogAction onClick={() => setIsAlertDialogOpen(false)}>Close</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
