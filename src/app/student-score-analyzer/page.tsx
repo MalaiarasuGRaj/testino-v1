@@ -189,10 +189,24 @@ export default function StudentScoreAnalyzerPage() {
                 <h1 className="text-xl font-semibold">Student Score Analyzer</h1>
                 {step === 'report' && (
                     <div className="ml-auto flex items-center gap-4">
-                        {aiAnalysis && (
+                        {aiAnalysis ? (
                              <Button onClick={handleDownloadReport}>
                                 <Download className="mr-2 h-4 w-4" />
                                 Download Report
+                            </Button>
+                        ) : (
+                            <Button onClick={handleGenerateAnalysis} disabled={isAiLoading}>
+                                {isAiLoading ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Analyzing...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Sparkles className="mr-2 h-4 w-4" />
+                                        Generate AI Analysis
+                                    </>
+                                )}
                             </Button>
                         )}
                          <Button onClick={resetState} variant="outline">
@@ -368,23 +382,6 @@ export default function StudentScoreAnalyzerPage() {
                                     <h2 className="text-3xl font-bold tracking-tight">AI-Powered Analysis</h2>
                                      <p className="text-muted-foreground">A detailed analysis of student performance with actionable insights.</p>
                                 </div>
-                                { !aiAnalysis && (
-                                    <div className="flex justify-center">
-                                        <Button onClick={handleGenerateAnalysis} disabled={isAiLoading}>
-                                            {isAiLoading ? (
-                                                <>
-                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                    Analyzing...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Sparkles className="mr-2 h-4 w-4" />
-                                                    Generate AI Analysis
-                                                </>
-                                            )}
-                                        </Button>
-                                    </div>
-                                )}
                                 { isAiLoading && (
                                      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border p-8">
                                         <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
@@ -406,6 +403,7 @@ export default function StudentScoreAnalyzerPage() {
                                         </CardContent>
                                     </Card>
                                 )}
+                                { !aiAnalysis && !isAiLoading && <div className="text-center text-muted-foreground p-8">Click "Generate AI Analysis" to get a detailed report.</div>}
                             </div>
                         </div>
                     )}
