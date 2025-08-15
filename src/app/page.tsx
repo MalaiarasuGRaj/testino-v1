@@ -17,7 +17,7 @@ export default function Home() {
       description: 'Build a large repository of theory-based questions in 2, 5, and 12-mark formats. Perfect for long-term academic use.',
       icon: <Library className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
-      href: '#',
+      href: '/question-bank-generator',
     },
     {
       title: 'Question Paper Generator',
