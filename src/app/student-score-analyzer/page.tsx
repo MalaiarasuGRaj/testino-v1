@@ -1,10 +1,10 @@
-
 'use client';
 
 import { useState } from 'react';
 import * as xlsx from 'xlsx';
 import { Student } from '@/lib/student-data';
 import { AllMetrics, calculateAllMetrics } from '@/lib/student-analyzer';
+import { sampleStudentData } from '@/lib/sample-data';
 import { SummaryCards } from '@/components/summary-cards';
 import { SubjectAveragesChart, PassPercentageChart, FailureDistributionChart } from '@/components/student-score-analyzer-charts';
 import { StudentRankTable } from '@/components/student-rank-table';
@@ -94,6 +94,26 @@ export default function StudentScoreAnalyzerPage() {
             setIsLoading(false);
         };
         reader.readAsArrayBuffer(file);
+    };
+
+    const handleUseSampleData = () => {
+        setIsLoading(true);
+        setError(null);
+        setFileName('sample-student-data.xlsx');
+
+        const sampleColumns = Object.keys(sampleStudentData[0] || {});
+        setColumns(sampleColumns);
+        setRawData(sampleStudentData);
+
+        // Pre-fill column mapping for sample data
+        setColumnMapping({
+            registerNumber: 'Reg.No',
+            studentName: 'Student Name',
+            subjects: sampleColumns.filter(c => c !== 'Reg.No' && c !== 'Student Name'),
+        });
+        
+        setStep('mapColumns');
+        setIsLoading(false);
     };
 
     const handleMappingSubmit = () => {
@@ -244,17 +264,9 @@ export default function StudentScoreAnalyzerPage() {
                  <div className="mx-auto w-full max-w-7xl space-y-8">
                     {step === 'upload' && (
                         <Card className="max-w-xl mx-auto">
-                            <CardHeader className="flex flex-row items-start justify-between">
-                                <div>
-                                    <CardTitle>Upload Student Data</CardTitle>
-                                    <CardDescription>Select an Excel (.xlsx) file with student scores to begin.</CardDescription>
-                                </div>
-                                <a href="/sample-student-data.xlsx" download>
-                                    <Button variant="outline">
-                                        <Download className="mr-2 h-4 w-4" />
-                                        Download Sample
-                                    </Button>
-                                </a>
+                            <CardHeader>
+                                <CardTitle>Upload Student Data</CardTitle>
+                                <CardDescription>Select an Excel (.xlsx) file with student scores to begin.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                  <div className="flex items-center space-x-2">
@@ -274,6 +286,19 @@ export default function StudentScoreAnalyzerPage() {
                                         </Button>
                                     </label>
                                 </div>
+                                <div className="relative">
+                                    <div className="absolute inset-0 flex items-center">
+                                        <span className="w-full border-t" />
+                                    </div>
+                                    <div className="relative flex justify-center text-xs uppercase">
+                                        <span className="bg-background px-2 text-muted-foreground">
+                                        Or
+                                        </span>
+                                    </div>
+                                </div>
+                                <Button onClick={handleUseSampleData} variant="secondary" className="w-full">
+                                    Proceed with Sample Data
+                                </Button>
                                 {isLoading && (
                                     <div className="flex items-center text-muted-foreground">
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -321,7 +346,7 @@ export default function StudentScoreAnalyzerPage() {
                                 <div className="space-y-4">
                                     <Label>Subject Columns (Marks)</Label>
                                     <CardDescription>Select all columns that contain student marks for analysis.</CardDescription>
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-2">
                                         {columns
                                             .filter(c => c !== columnMapping.registerNumber && c !== columnMapping.studentName)
                                             .map(col => (
@@ -338,7 +363,7 @@ export default function StudentScoreAnalyzerPage() {
                                                         }));
                                                     }}
                                                 />
-                                                <label htmlFor={`sub-${col}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                                <label htmlFor={`sub-${col}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 truncate" title={col}>
                                                     {col}
                                                 </label>
                                             </div>
