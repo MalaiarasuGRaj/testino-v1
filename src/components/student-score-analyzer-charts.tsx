@@ -18,8 +18,8 @@ export function SubjectAveragesChart({ data }: { data: any[] }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Subject Averages</CardTitle>
-                <CardDescription>Average marks scored in each subject.</CardDescription>
+                <CardTitle>Subject Performance</CardTitle>
+                <CardDescription>Average, highest, and lowest marks scored in each subject.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -27,9 +27,11 @@ export function SubjectAveragesChart({ data }: { data: any[] }) {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="subject" />
                         <YAxis />
-                        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'hsl(var(--muted))' }} itemStyle={{ color: '#ffffff' }}/>
+                        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'hsl(var(--muted))' }} />
                         <Legend />
+                        <Bar dataKey="highest" fill="hsl(var(--chart-2))" name="Highest Mark" />
                         <Bar dataKey="average" fill="hsl(var(--primary))" name="Average Mark" />
+                        <Bar dataKey="lowest" fill="hsl(var(--chart-5))" name="Lowest Mark" />
                     </BarChart>
                 </ResponsiveContainer>
             </CardContent>
@@ -50,7 +52,7 @@ export function PassPercentageChart({ data }: { data: any[] }) {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="subject" />
                         <YAxis />
-                        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: 'hsl(var(--muted))' }} itemStyle={{ color: '#ffffff' }}/>
+                        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: 'hsl(var(--muted))' }} />
                         <Legend />
                         <Line type="monotone" dataKey="passPercentage" stroke="hsl(var(--primary))" name="Pass %" />
                     </LineChart>
@@ -86,7 +88,7 @@ export function FailureDistributionChart({ data }: { data: any[] }) {
                                 <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                             ))}
                         </Pie>
-                         <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#ffffff' }} />
+                         <Tooltip contentStyle={tooltipStyle} />
                         <Legend />
                     </PieChart>
                 </ResponsiveContainer>
