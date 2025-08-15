@@ -24,7 +24,7 @@ export default function Home() {
       description: 'Generate fully formatted exam papers with sections for 2-mark, 5-mark, and 12-mark questions, including sub-parts and internal choices.',
       icon: <Newspaper className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
-      href: '#',
+      href: '/question-paper-generator',
     },
     {
       title: 'Student Score Analyzer',
