@@ -177,6 +177,16 @@ export default function StudentScoreAnalyzerPage() {
         setAiAnalysis(null);
     };
 
+    const renderMarkdown = (text: string) => {
+        const parts = text.split(/(\*\*.*?\*\*)/g);
+        return parts.map((part, i) => {
+            if (part.startsWith('**') && part.endsWith('**')) {
+                return <strong key={i}>{part.slice(2, -2)}</strong>;
+            }
+            return part;
+        });
+    };
+
     return (
         <div className="flex min-h-screen w-full flex-col bg-background">
             <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
@@ -393,12 +403,12 @@ export default function StudentScoreAnalyzerPage() {
                                         <CardContent className="p-6 prose prose-sm max-w-none dark:prose-invert">
                                             {aiAnalysis.split('\n').map((line, index) => {
                                                 if (line.startsWith('## ')) {
-                                                    return <h2 key={index} className="text-xl font-semibold mt-6 mb-2">{line.substring(3)}</h2>
+                                                    return <h2 key={index} className="text-xl font-semibold mt-6 mb-2">{renderMarkdown(line.substring(3))}</h2>
                                                 }
                                                 if (line.startsWith('- ')) {
-                                                    return <li key={index} className="ml-4 list-disc">{line.substring(2)}</li>
+                                                    return <li key={index} className="ml-4 list-disc">{renderMarkdown(line.substring(2))}</li>
                                                 }
-                                                return <p key={index}>{line}</p>
+                                                return <p key={index}>{renderMarkdown(line)}</p>
                                             })}
                                         </CardContent>
                                     </Card>
