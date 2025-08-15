@@ -12,7 +12,7 @@ type ToolCardProps = {
 
 export function ToolCard({ icon, title, description, buttonLabel }: ToolCardProps) {
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full">
+    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full rounded-lg">
       <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-4">
         <div className="flex-shrink-0 pt-1">{icon}</div>
         <div className="flex-1">
