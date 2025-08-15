@@ -88,7 +88,7 @@ export default function QuizGeneratorPage() {
         const url = URL.createObjectURL(docxBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `testino_${form.getValues().topics.split(',')[0].trim()}_${new Date().toISOString().split('T')[0]}.docx`;
+        a.download = `Testino_quizgen_${form.getValues().topics.split(',')[0].trim()}.docx`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
