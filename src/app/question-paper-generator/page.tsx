@@ -69,8 +69,7 @@ export default function QuestionPaperGeneratorPage() {
         const url = URL.createObjectURL(docxBlob);
         const a = document.createElement('a');
         a.href = url;
-        const date = new Date().toISOString().split('T')[0];
-        a.download = `QuestionPaper_${form.getValues().topics.split(',')[0].trim()}_${date}.docx`;
+        a.download = `Testino_QP_${form.getValues().topics.split(',')[0].trim()}.docx`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
