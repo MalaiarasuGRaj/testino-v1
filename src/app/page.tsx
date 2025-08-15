@@ -40,7 +40,7 @@ export default function Home() {
       <div className="w-full max-w-6xl">
         <header className="mb-12 text-center">
           <h1 className="font-headline text-4xl font-extrabold tracking-tight text-foreground lg:text-5xl">
-            Testino: Exam Management System
+            Testino: Intelligent Exam Management
           </h1>
           <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
             Your complete suite for quiz creation, question banking, paper generation, and student score analysis.

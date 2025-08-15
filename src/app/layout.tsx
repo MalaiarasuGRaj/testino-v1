@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Testino Dashboard',
-  description: 'Exam Management System for quiz creation, question banking, paper generation, and student score analysis.',
+  description: 'Intelligent Exam Management for quiz creation, question banking, paper generation, and student score analysis.',
 };
 
 export default function RootLayout({
