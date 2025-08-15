@@ -157,8 +157,7 @@ export default function StudentScoreAnalyzerPage() {
     const handleDownloadReport = async () => {
         if (!aiAnalysis) return;
         
-        const date = new Date().toLocaleDateString('en-CA');
-        const pdfFileName = `Testino_Performance_Report_${date}.pdf`;
+        const pdfFileName = `Testino_Performance_Report.pdf`;
         try {
             const pdfBlob = await downloadPerformanceReportPdf(aiAnalysis, pdfFileName);
             const url = URL.createObjectURL(pdfBlob);
