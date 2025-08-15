@@ -10,6 +10,7 @@ export const maxMarks = 100;
 
 export const subjectNames = ["Physics", "Chemistry", "Biology", "History", "English"];
 
+// Sample Data is no longer used by the page, but kept here for reference/testing.
 export const studentData: Student[] = [
     { registerNumber: "S001", studentName: "Alice", marks: { Physics: 85, Chemistry: 92, Biology: 78, History: 88, English: 95 } },
     { registerNumber: "S002", studentName: "Bob", marks: { Physics: 35, Chemistry: 45, Biology: 60, History: 55, English: 65 } },
