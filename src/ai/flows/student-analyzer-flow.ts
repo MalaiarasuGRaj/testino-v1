@@ -82,6 +82,25 @@ export async function downloadPerformanceReportPdf(analysisText: string, fileNam
 
     const lines = analysisText.split('\n');
 
+    const processLine = (line: string, startX: number, y: number) => {
+        const parts = line.split(/(\*\*.*?\*\*)/g).filter(p => p);
+        let currentX = startX;
+
+        for (const part of parts) {
+            if (part.startsWith('**') && part.endsWith('**')) {
+                doc.setFont('helvetica', 'bold');
+                const text = part.slice(2, -2);
+                doc.text(text, currentX, y);
+                currentX += doc.getStringUnitWidth(text) * doc.getFontSize() / doc.internal.scaleFactor;
+            } else {
+                doc.setFont('helvetica', 'normal');
+                doc.text(part, currentX, y);
+                currentX += doc.getStringUnitWidth(part) * doc.getFontSize() / doc.internal.scaleFactor;
+            }
+        }
+    };
+
+
     for (const line of lines) {
         if (yPos > 280) { // Add new page if content overflows
             doc.addPage();
@@ -99,16 +118,20 @@ export async function downloadPerformanceReportPdf(analysisText: string, fileNam
             doc.setFontSize(11);
         } else if (line.startsWith('- ')) {
             const text = line.substring(2);
-            const splitText = doc.splitTextToSize(text, maxWidth - 5); // Indent list items
-            doc.text(`• ${splitText[0]}`, margin + 5, yPos);
-            if (splitText.length > 1) {
-                 doc.text(splitText.slice(1), margin + 5, yPos + 5);
-                 yPos += (splitText.length * 5);
+            const splitText = doc.splitTextToSize(text, maxWidth - 5);
+             if (splitText.length > 0) {
+                processLine(`• ${splitText[0]}`, margin, yPos);
+                if (splitText.length > 1) {
+                    doc.text(splitText.slice(1), margin + 5, yPos + 5);
+                    yPos += (splitText.length * 5);
+                }
             }
             yPos += 5;
         } else if (line.trim() !== '') {
             const splitText = doc.splitTextToSize(line, maxWidth);
-            doc.text(splitText, margin, yPos);
+             splitText.forEach((l: string, i: number) => {
+                 processLine(l, margin, yPos + (i * 5));
+             });
             yPos += (splitText.length * 5) + 2;
         }
     }
