@@ -31,7 +31,7 @@ const QuestionBankFormValuesSchema = z.object({
 export type QuestionBankFormValues = z.infer<typeof QuestionBankFormValuesSchema>;
 
 const QuestionSchema = z.object({
-    question: z.string().describe('The question text.'),
+    question: z.string().describe("The question text, including the K-level tag (e.g., '[K2]')."),
     taxonomyLevel: z.enum(['K2', 'K3', 'K4']).describe("The question's K-level based on Bloom's Taxonomy (K2: Understand, K3: Apply, K4: Analyze)."),
 });
 
@@ -67,7 +67,7 @@ const generateQuestionBankPrompt = ai.definePrompt({
     5. 12-mark questions can have a multi-part structure, but do not include internal choices.
     6. The output must be a valid JSON object matching the defined schema.
     7. Generate exactly the specified number of questions for each section.
-    8. Include the taxonomy level tag '[K2]', '[K3]', or '[K4]' after each question in the JSON output.
+    8. Include the taxonomy level tag '[K2]', '[K3]', or '[K4]' directly in the 'question' string field of the JSON output.
     9. Do NOT generate an answer key.
     `,
 });
@@ -105,7 +105,7 @@ export async function downloadQuestionBankDocx(qb: QuestionBank, topic: string):
                     heading: HeadingLevel.HEADING_1,
                 }),
                 ...qb.sectionA.map((q, index) => new Paragraph({
-                    text: `${index + 1}. ${q.question} [${q.taxonomyLevel}]`,
+                    text: `${index + 1}. ${q.question}`,
                     style: 'ListParagraph',
                 })),
                 new Paragraph({
@@ -113,7 +113,7 @@ export async function downloadQuestionBankDocx(qb: QuestionBank, topic: string):
                     heading: HeadingLevel.HEADING_1,
                 }),
                 ...qb.sectionB.map((q, index) => new Paragraph({
-                    text: `${index + 1}. ${q.question} [${q.taxonomyLevel}]`,
+                    text: `${index + 1}. ${q.question}`,
                      style: 'ListParagraph',
                 })),
                 new Paragraph({
@@ -121,7 +121,7 @@ export async function downloadQuestionBankDocx(qb: QuestionBank, topic: string):
                     heading: HeadingLevel.HEADING_1,
                 }),
                 ...qb.sectionC.map((q, index) => new Paragraph({
-                    text: `${index + 1}. ${q.question} [${q.taxonomyLevel}]`,
+                    text: `${index + 1}. ${q.question}`,
                      style: 'ListParagraph',
                 })),
             ],
