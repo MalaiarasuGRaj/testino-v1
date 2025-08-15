@@ -8,12 +8,12 @@ interface QuestionBankPreviewProps {
     questionBank: QuestionBank;
 }
 
-const Section = ({ title, questions }: { title: string, questions: { question: string; difficulty: string }[] }) => (
+const Section = ({ title, questions }: { title: string, questions: { question: string; taxonomyLevel: string }[] }) => (
     <div>
         <h2 className="text-xl font-semibold mb-4 mt-6">{title}</h2>
         {questions.map((q, index) => (
         <div key={index} className="mb-4">
-            <p className="font-medium">{index + 1}. {q.question} <span className="text-sm text-muted-foreground">{`[${q.difficulty}]`}</span></p>
+            <p className="font-medium">{index + 1}. {q.question} <span className="text-sm text-muted-foreground">{`[${q.taxonomyLevel}]`}</span></p>
         </div>
         ))}
     </div>

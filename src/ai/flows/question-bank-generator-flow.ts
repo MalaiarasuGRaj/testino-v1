@@ -32,7 +32,7 @@ export type QuestionBankFormValues = z.infer<typeof QuestionBankFormValuesSchema
 
 const QuestionSchema = z.object({
     question: z.string().describe('The question text.'),
-    difficulty: z.enum(['Easy', 'Medium', 'Hard']).describe('The difficulty of the question.'),
+    taxonomyLevel: z.enum(['Understand', 'Apply', 'Analyze']).describe("The question's level based on Bloom's Taxonomy."),
 });
 
 // Zod schema for the structured question bank output
@@ -49,7 +49,7 @@ const generateQuestionBankPrompt = ai.definePrompt({
   input: { schema: QuestionBankFormValuesSchema },
   output: { schema: QuestionBankOutputSchema },
   prompt: `
-    You are an expert in creating academic materials. Generate a theory-only question bank based on the following specifications.
+    You are an expert in creating academic materials based on Bloom's Taxonomy. Generate a theory-only question bank based on the following specifications.
 
     Topics: {{{topics}}}
     {{#if description}}
@@ -61,13 +61,13 @@ const generateQuestionBankPrompt = ai.definePrompt({
 
     Instructions:
     1. All questions must be strictly theory-based. Do not generate MCQs, True/False, or fill-in-the-blank questions.
-    2. Use formal, academic, exam-style phrasing (e.g., "Explain with an example...", "List and describe...", "Discuss the importance of...").
-    3. For each section, distribute the question difficulty according to a fixed ratio: 40% Easy, 40% Medium, and 20% Hard.
+    2. Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Apply the concept of...").
+    3. For each section, generate a mix of questions across these Bloom's Taxonomy levels: 'Understand', 'Apply', and 'Analyze'.
     4. Ensure questions are unique, topic-relevant, and non-repetitive.
     5. 12-mark questions can have a multi-part structure, but do not include internal choices.
     6. The output must be a valid JSON object matching the defined schema.
     7. Generate exactly the specified number of questions for each section.
-    8. Include the difficulty tag '[Easy]', '[Medium]', or '[Hard]' after each question in the JSON output.
+    8. Include the taxonomy level tag '[Understand]', '[Apply]', or '[Analyze]' after each question in the JSON output.
     9. Do NOT generate an answer key.
     `,
 });
@@ -105,7 +105,7 @@ export async function downloadQuestionBankDocx(qb: QuestionBank, topic: string):
                     heading: HeadingLevel.HEADING_1,
                 }),
                 ...qb.sectionA.map((q, index) => new Paragraph({
-                    text: `${index + 1}. ${q.question} [${q.difficulty}]`,
+                    text: `${index + 1}. ${q.question} [${q.taxonomyLevel}]`,
                     style: 'ListParagraph',
                 })),
                 new Paragraph({
@@ -113,7 +113,7 @@ export async function downloadQuestionBankDocx(qb: QuestionBank, topic: string):
                     heading: HeadingLevel.HEADING_1,
                 }),
                 ...qb.sectionB.map((q, index) => new Paragraph({
-                    text: `${index + 1}. ${q.question} [${q.difficulty}]`,
+                    text: `${index + 1}. ${q.question} [${q.taxonomyLevel}]`,
                      style: 'ListParagraph',
                 })),
                 new Paragraph({
@@ -121,7 +121,7 @@ export async function downloadQuestionBankDocx(qb: QuestionBank, topic: string):
                     heading: HeadingLevel.HEADING_1,
                 }),
                 ...qb.sectionC.map((q, index) => new Paragraph({
-                    text: `${index + 1}. ${q.question} [${q.difficulty}]`,
+                    text: `${index + 1}. ${q.question} [${q.taxonomyLevel}]`,
                      style: 'ListParagraph',
                 })),
             ],
