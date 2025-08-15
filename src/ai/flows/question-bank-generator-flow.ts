@@ -32,7 +32,7 @@ export type QuestionBankFormValues = z.infer<typeof QuestionBankFormValuesSchema
 
 const QuestionSchema = z.object({
     question: z.string().describe('The question text.'),
-    taxonomyLevel: z.enum(['Understand', 'Apply', 'Analyze']).describe("The question's level based on Bloom's Taxonomy."),
+    taxonomyLevel: z.enum(['K2', 'K3', 'K4']).describe("The question's K-level based on Bloom's Taxonomy (K2: Understand, K3: Apply, K4: Analyze)."),
 });
 
 // Zod schema for the structured question bank output
@@ -62,12 +62,12 @@ const generateQuestionBankPrompt = ai.definePrompt({
     Instructions:
     1. All questions must be strictly theory-based. Do not generate MCQs, True/False, or fill-in-the-blank questions.
     2. Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Apply the concept of...").
-    3. For each section, generate a mix of questions across these Bloom's Taxonomy levels: 'Understand', 'Apply', and 'Analyze'.
+    3. For each section, generate a mix of questions across these Bloom's Taxonomy K-levels: 'K2' (Understand), 'K3' (Apply), and 'K4' (Analyze).
     4. Ensure questions are unique, topic-relevant, and non-repetitive.
     5. 12-mark questions can have a multi-part structure, but do not include internal choices.
     6. The output must be a valid JSON object matching the defined schema.
     7. Generate exactly the specified number of questions for each section.
-    8. Include the taxonomy level tag '[Understand]', '[Apply]', or '[Analyze]' after each question in the JSON output.
+    8. Include the taxonomy level tag '[K2]', '[K3]', or '[K4]' after each question in the JSON output.
     9. Do NOT generate an answer key.
     `,
 });
