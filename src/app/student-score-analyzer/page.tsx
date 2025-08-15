@@ -4,20 +4,20 @@
 import { useState } from 'react';
 import * as xlsx from 'xlsx';
 import { Student } from '@/lib/student-data';
-import { calculateAllMetrics } from '@/lib/student-analyzer';
+import { AllMetrics, calculateAllMetrics } from '@/lib/student-analyzer';
 import { SummaryCards } from '@/components/summary-cards';
 import { SubjectAveragesChart, PassPercentageChart, FailureDistributionChart } from '@/components/student-score-analyzer-charts';
 import { StudentRankTable } from '@/components/student-rank-table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Download, Upload, Loader2, AlertTriangle, Check, ChevronsUpDown } from 'lucide-react';
+import { ArrowLeft, Download, Upload, Loader2, AlertTriangle, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { generatePerformanceAnalysis, downloadPerformanceReportDocx } from '@/ai/flows/student-analyzer-flow';
+import { Separator } from '@/components/ui/separator';
 
 
 type Step = 'upload' | 'mapColumns' | 'report';
@@ -36,10 +36,13 @@ export default function StudentScoreAnalyzerPage() {
     const [maxMarks, setMaxMarks] = useState<number>(100);
     const [passPercentage, setPassPercentage] = useState<number>(40);
     const [studentData, setStudentData] = useState<Student[] | null>(null);
-    const [metrics, setMetrics] = useState<ReturnType<typeof calculateAllMetrics> | null>(null);
+    const [metrics, setMetrics] = useState<AllMetrics | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isAiLoading, setIsAiLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [fileName, setFileName] = useState('');
+    const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+
 
     const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -124,22 +127,40 @@ export default function StudentScoreAnalyzerPage() {
         }
     };
 
+    const handleGenerateAnalysis = async () => {
+        if (!metrics) return;
+        setIsAiLoading(true);
+        setAiAnalysis(null);
+        try {
+            const result = await generatePerformanceAnalysis(metrics);
+            setAiAnalysis(result.analysisText);
+        } catch (error) {
+            console.error('Error generating AI analysis:', error);
+            setError("Failed to generate AI analysis. Please try again.");
+        } finally {
+            setIsAiLoading(false);
+        }
+    };
 
-    const handleDownloadPdf = async () => {
-        const reportElement = document.getElementById('performance-report');
-        if (!reportElement) return;
 
-        const canvas = await html2canvas(reportElement, { scale: 2 });
-        const imgData = canvas.toDataURL('image/png');
-
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    const handleDownloadReport = async () => {
+        if (!aiAnalysis) return;
         
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-
         const date = new Date().toLocaleDateString('en-CA');
-        pdf.save(`Class_Performance_Report_${date}.pdf`);
+        const docxFileName = `Testino_Performance_Report_${date}.docx`;
+        try {
+            const docxBlob = await downloadPerformanceReportDocx(aiAnalysis, docxFileName);
+            const url = URL.createObjectURL(docxBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = docxFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch(e) {
+            console.error("failed to download docx", e);
+        }
     };
 
     const resetState = () => {
@@ -153,6 +174,7 @@ export default function StudentScoreAnalyzerPage() {
         setMetrics(null);
         setError(null);
         setFileName('');
+        setAiAnalysis(null);
     };
 
     return (
@@ -167,10 +189,12 @@ export default function StudentScoreAnalyzerPage() {
                 <h1 className="text-xl font-semibold">Student Score Analyzer</h1>
                 {step === 'report' && (
                     <div className="ml-auto flex items-center gap-4">
-                        <Button onClick={handleDownloadPdf}>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download Report (PDF)
-                        </Button>
+                        {aiAnalysis && (
+                             <Button onClick={handleDownloadReport}>
+                                <Download className="mr-2 h-4 w-4" />
+                                Download Report
+                            </Button>
+                        )}
                          <Button onClick={resetState} variant="outline">
                             <Upload className="mr-2 h-4 w-4" />
                             Analyze Another File
@@ -335,6 +359,53 @@ export default function StudentScoreAnalyzerPage() {
                                 <div className="xl:col-span-2">
                                     <StudentRankTable data={metrics.classRanking} />
                                 </div>
+                            </div>
+
+                            <Separator />
+
+                            <div className="space-y-4">
+                                <div className="text-center">
+                                    <h2 className="text-3xl font-bold tracking-tight">AI-Powered Analysis</h2>
+                                     <p className="text-muted-foreground">A detailed analysis of student performance with actionable insights.</p>
+                                </div>
+                                { !aiAnalysis && (
+                                    <div className="flex justify-center">
+                                        <Button onClick={handleGenerateAnalysis} disabled={isAiLoading}>
+                                            {isAiLoading ? (
+                                                <>
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    Analyzing...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Sparkles className="mr-2 h-4 w-4" />
+                                                    Generate AI Analysis
+                                                </>
+                                            )}
+                                        </Button>
+                                    </div>
+                                )}
+                                { isAiLoading && (
+                                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border p-8">
+                                        <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
+                                        <p className="text-muted-foreground">The AI is analyzing the performance data...</p>
+                                    </div>
+                                )}
+                                { aiAnalysis && (
+                                     <Card>
+                                        <CardContent className="p-6 prose prose-sm max-w-none dark:prose-invert">
+                                            {aiAnalysis.split('\n').map((line, index) => {
+                                                if (line.startsWith('## ')) {
+                                                    return <h2 key={index} className="text-xl font-semibold mt-6 mb-2">{line.substring(3)}</h2>
+                                                }
+                                                if (line.startsWith('- ')) {
+                                                    return <li key={index} className="ml-4 list-disc">{line.substring(2)}</li>
+                                                }
+                                                return <p key={index}>{line}</p>
+                                            })}
+                                        </CardContent>
+                                    </Card>
+                                )}
                             </div>
                         </div>
                     )}

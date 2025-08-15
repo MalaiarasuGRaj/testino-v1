@@ -1,7 +1,7 @@
 
 import { Student } from './student-data';
 
-interface SubjectMetric {
+export interface SubjectMetric {
     subject: string;
     average: number;
     passCount: number;
@@ -9,10 +9,9 @@ interface SubjectMetric {
     passPercentage: number;
     highest: number;
     lowest: number;
-    studentRankings: { rank: number; studentName: string; marks: number }[];
 }
 
-interface ClassRanking {
+export interface ClassRanking {
     rank: number;
     studentName: string;
     totalMarks: number;
@@ -25,11 +24,12 @@ interface FailureDistribution {
     'Failed in 3+ Subjects': number;
 }
 
-interface AllMetrics {
+export interface AllMetrics {
     totalStudents: number;
     overallClassAverage: number;
     overallPassPercentage: number;
     bestPerformingSubject: { name: string; passPercentage: number };
+    worstPerformingSubject: { name: string; passPercentage: number };
     subjectMetrics: SubjectMetric[];
     classRanking: ClassRanking[];
     failureDistribution: { name: string, value: number }[];
@@ -41,8 +41,7 @@ const getMark = (mark: number | null | undefined): number => mark || 0;
 // Calculate metrics for a single subject
 function calculateSubjectMetrics(students: Student[], subject: string, passMark: number, maxMarks: number): SubjectMetric {
     const marks = students.map(s => getMark(s.marks[subject])).filter(m => m !== undefined);
-    const validStudents = students.filter(s => s.marks[subject] !== undefined && s.marks[subject] !== null);
-
+    
     const totalMarks = marks.reduce((sum, mark) => sum + mark, 0);
     const average = marks.length > 0 ? parseFloat((totalMarks / marks.length).toFixed(2)) : 0;
     
@@ -53,21 +52,7 @@ function calculateSubjectMetrics(students: Student[], subject: string, passMark:
     const highest = Math.max(...marks, 0);
     const lowest = Math.min(...marks, 0);
 
-    const sortedStudents = [...validStudents]
-        .sort((a, b) => getMark(b.marks[subject]) - getMark(a.marks[subject]));
-
-    const studentRankings: { rank: number; studentName: string; marks: number }[] = [];
-    sortedStudents.forEach((student, index) => {
-        const mark = getMark(student.marks[subject]);
-        let rank = index + 1;
-        if (index > 0 && mark === getMark(sortedStudents[index - 1].marks[subject])) {
-            rank = studentRankings[index - 1].rank;
-        }
-        studentRankings.push({ rank, studentName: student.studentName, marks: mark });
-    });
-
-
-    return { subject, average, passCount, failCount, passPercentage, highest, lowest, studentRankings };
+    return { subject, average, passCount, failCount, passPercentage, highest, lowest };
 }
 
 // Calculate overall class ranking
@@ -126,12 +111,16 @@ export function calculateAllMetrics(students: Student[], passPercentage: number,
     );
 
     const totalAverage = subjectMetrics.reduce((sum, metric) => sum + metric.average, 0);
-    const overallClassAverage = subjectMetrics.length > 0 ? parseFloat((totalAverage / subjectMetrics.length).toFixed(2)) : 0;
+    const overallClassAverage = subjectMetrics.length > 0 ? parseFloat((totalAverage / subjectMetrics.length / maxMarks * 100).toFixed(2)) : 0;
     
-    const totalPassPercentage = subjectMetrics.reduce((sum, metric) => sum + metric.passPercentage, 0);
-    const overallPassPercentage = subjectMetrics.length > 0 ? parseFloat((totalPassPercentage / subjectMetrics.length).toFixed(2)) : 0;
+    const totalPassCount = subjectMetrics.reduce((sum, metric) => sum + metric.passCount, 0);
+    const totalPossiblePasses = totalStudents * subjectNames.length;
+    const overallPassPercentage = totalPossiblePasses > 0 ? parseFloat(((totalPassCount / totalPossiblePasses) * 100).toFixed(2)) : 0;
 
-    const bestPerformingSubject = [...subjectMetrics].sort((a, b) => b.passPercentage - a.passPercentage)[0] || { subject: 'N/A', passPercentage: 0 };
+    const sortedByPerformance = [...subjectMetrics].sort((a, b) => b.passPercentage - a.passPercentage);
+    const bestPerformingSubject = sortedByPerformance[0] || { subject: 'N/A', passPercentage: 0 };
+    const worstPerformingSubject = sortedByPerformance[sortedByPerformance.length - 1] || { subject: 'N/A', passPercentage: 0 };
+
 
     const classRanking = calculateClassRanking(students, passMark, subjectNames);
     
@@ -143,6 +132,7 @@ export function calculateAllMetrics(students: Student[], passPercentage: number,
         overallClassAverage,
         overallPassPercentage,
         bestPerformingSubject: { name: bestPerformingSubject.subject, passPercentage: bestPerformingSubject.passPercentage },
+        worstPerformingSubject: { name: worstPerformingSubject.subject, passPercentage: worstPerformingSubject.passPercentage },
         subjectMetrics,
         classRanking,
         failureDistribution,

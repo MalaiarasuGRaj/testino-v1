@@ -3,3 +3,4 @@
 import './flows/quiz-generator-flow';
 import './flows/question-bank-generator-flow';
 import './flows/question-paper-generator-flow';
+import './flows/student-analyzer-flow';
