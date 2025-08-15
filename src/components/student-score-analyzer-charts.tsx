@@ -13,6 +13,10 @@ const tooltipStyle = {
     borderRadius: 'var(--radius)',
 };
 
+const itemStyle = {
+    color: '#ffffff',
+};
+
 
 export function SubjectAveragesChart({ data }: { data: any[] }) {
     return (
@@ -85,7 +89,7 @@ export function FailureDistributionChart({ data }: { data: any[] }) {
                                 <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                             ))}
                         </Pie>
-                         <Tooltip contentStyle={tooltipStyle} />
+                         <Tooltip contentStyle={tooltipStyle} itemStyle={itemStyle} />
                         <Legend />
                     </PieChart>
                 </ResponsiveContainer>
