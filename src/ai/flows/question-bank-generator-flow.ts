@@ -49,7 +49,7 @@ const generateQuestionBankPrompt = ai.definePrompt({
   input: { schema: QuestionBankFormValuesSchema },
   output: { schema: QuestionBankOutputSchema },
   prompt: `
-    You are an expert in creating academic materials based on Bloom's Taxonomy. Generate a theory-only question bank based on the following specifications.
+    You are an expert in creating academic materials based on Bloom's Taxonomy. Generate a question bank based on the following specifications.
 
     Topics: {{{topics}}}
     {{#if description}}
@@ -60,8 +60,8 @@ const generateQuestionBankPrompt = ai.definePrompt({
     Number of 12-Mark Questions: {{{num12MarkQuestions}}}
 
     Instructions:
-    1. All questions must be strictly theory-based. Do not generate MCQs, True/False, or fill-in-the-blank questions.
-    2. Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Apply the concept of...").
+    1. Generate a mix of theoretical and problem-solving questions. For subjects like math or physics, include numerical problems. For others, focus on theory.
+    2. Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Calculate...", "Apply the concept of...").
     3. For each section, generate a mix of questions across these Bloom's Taxonomy K-levels: 'K2' (Understand), 'K3' (Apply), and 'K4' (Analyze).
     4. Ensure questions are unique, topic-relevant, and non-repetitive.
     5. 12-mark questions can have a multi-part structure, but do not include internal choices.

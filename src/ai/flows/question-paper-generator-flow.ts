@@ -55,7 +55,7 @@ const generateQuestionPaperPrompt = ai.definePrompt({
   input: { schema: QuestionPaperFormValuesSchema },
   output: { schema: QuestionPaperOutputSchema },
   prompt: `
-    You are an expert in creating formal academic exam papers based on Bloom's Taxonomy. Generate a theory-only question paper based on the following specifications.
+    You are an expert in creating formal academic exam papers based on Bloom's Taxonomy. Generate a question paper based on the following specifications.
 
     Topics: {{{topics}}}
     {{#if description}}
@@ -68,8 +68,8 @@ const generateQuestionPaperPrompt = ai.definePrompt({
     Instructions:
     1.  The title of the paper should be "Question Paper".
     2.  Calculate the total marks: ({{{num2MarkQuestions}}} * 2) + ({{{num5MarkQuestions}}} * 5) + ({{{num12MarkQuestions}}} * 12).
-    3.  All questions must be strictly theory-based. Do not generate MCQs, True/False, or fill-in-the-blank questions.
-    4.  Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Compare and contrast...").
+    3.  Generate a mix of theoretical and problem-solving questions. For subjects like math or physics, include numerical problems. For others, focus on theory.
+    4.  Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Compare and contrast...", "Calculate...").
     5.  For each section, generate a mix of questions across these Bloom's Taxonomy K-levels: 'K2' (Understand), 'K3' (Apply), and 'K4' (Analyze).
     6.  Ensure questions are unique, topic-relevant, and non-repetitive.
     7.  For each 12-mark question, you must provide an internal choice. Each choice (the main question and the alternative) must be split into two parts: Part A (8 marks) and Part B (4 marks).
