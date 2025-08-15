@@ -1,5 +1,5 @@
 
-import { Student, subjectNames } from './student-data';
+import { Student } from './student-data';
 
 interface SubjectMetric {
     subject: string;
@@ -58,8 +58,13 @@ function calculateSubjectMetrics(students: Student[], subject: string, passMark:
 
     const studentRankings = sortedStudents.map((student, index) => {
         const mark = getMark(student.marks[subject]);
-        const prevMark = index > 0 ? getMark(sortedStudents[index - 1].marks[subject]) : -1;
-        const rank = mark === prevMark ? studentRankings[index - 1].rank : index + 1;
+        let rank = index + 1;
+        if (index > 0) {
+            const prevMark = getMark(sortedStudents[index - 1].marks[subject])
+            if(mark === prevMark) {
+                 rank = studentRankings[index-1].rank
+            }
+        }
         return { rank, studentName: student.studentName, marks: mark };
     });
 
@@ -67,7 +72,7 @@ function calculateSubjectMetrics(students: Student[], subject: string, passMark:
 }
 
 // Calculate overall class ranking
-function calculateClassRanking(students: Student[], passMark: number): ClassRanking[] {
+function calculateClassRanking(students: Student[], passMark: number, subjectNames: string[]): ClassRanking[] {
     const studentTotals = students.map(student => {
         const totalMarks = subjectNames.reduce((sum, subject) => sum + getMark(student.marks[subject]), 0);
         const subjectsFailed = subjectNames.filter(subject => getMark(student.marks[subject]) < passMark).length;
@@ -90,7 +95,7 @@ function calculateClassRanking(students: Student[], passMark: number): ClassRank
 }
 
 // Calculate failure distribution
-function calculateFailureDistribution(students: Student[], passMark: number): FailureDistribution {
+function calculateFailureDistribution(students: Student[], passMark: number, subjectNames: string[]): FailureDistribution {
     const distribution: FailureDistribution = {
         'Failed in 1 Subject': 0,
         'Failed in 2 Subjects': 0,
@@ -113,7 +118,7 @@ function calculateFailureDistribution(students: Student[], passMark: number): Fa
 
 
 // Main function to calculate all metrics
-export function calculateAllMetrics(students: Student[], passMark: number, maxMarks: number): AllMetrics {
+export function calculateAllMetrics(students: Student[], passMark: number, maxMarks: number, subjectNames: string[]): AllMetrics {
     const totalStudents = students.length;
 
     const subjectMetrics = subjectNames.map(subject => 
@@ -128,9 +133,9 @@ export function calculateAllMetrics(students: Student[], passMark: number, maxMa
 
     const bestPerformingSubject = [...subjectMetrics].sort((a, b) => b.passPercentage - a.passPercentage)[0];
 
-    const classRanking = calculateClassRanking(students, passMark);
+    const classRanking = calculateClassRanking(students, passMark, subjectNames);
     
-    const failureDistributionRaw = calculateFailureDistribution(students, passMark);
+    const failureDistributionRaw = calculateFailureDistribution(students, passMark, subjectNames);
     const failureDistribution = Object.entries(failureDistributionRaw).map(([name, value]) => ({ name, value }));
 
     return {

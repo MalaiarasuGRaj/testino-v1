@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import * as xlsx from 'xlsx';
-import { Student, subjectNames, passMark, maxMarks } from '@/lib/student-data';
+import { Student } from '@/lib/student-data';
 import { calculateAllMetrics } from '@/lib/student-analyzer';
 import { SummaryCards } from '@/components/summary-cards';
 import { SubjectAveragesChart, PassPercentageChart, FailureDistributionChart } from '@/components/student-score-analyzer-charts';
@@ -11,12 +11,28 @@ import { StudentRankTable } from '@/components/student-rank-table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Download, Upload, Loader2, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Download, Upload, Loader2, AlertTriangle, Check, ChevronsUpDown } from 'lucide-react';
 import Link from 'next/link';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+
+
+type Step = 'upload' | 'mapColumns' | 'report';
+
+interface ColumnMapping {
+    registerNumber: string;
+    studentName: string;
+    subjects: string[];
+}
 
 export default function StudentScoreAnalyzerPage() {
+    const [step, setStep] = useState<Step>('upload');
+    const [rawData, setRawData] = useState<any[]>([]);
+    const [columns, setColumns] = useState<string[]>([]);
+    const [columnMapping, setColumnMapping] = useState<ColumnMapping>({ registerNumber: '', studentName: '', subjects: [] });
     const [studentData, setStudentData] = useState<Student[] | null>(null);
     const [metrics, setMetrics] = useState<ReturnType<typeof calculateAllMetrics> | null>(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -29,8 +45,6 @@ export default function StudentScoreAnalyzerPage() {
 
         setIsLoading(true);
         setError(null);
-        setStudentData(null);
-        setMetrics(null);
         setFileName(file.name);
 
         const reader = new FileReader();
@@ -42,31 +56,16 @@ export default function StudentScoreAnalyzerPage() {
                 const worksheet = workbook.Sheets[sheetName];
                 const jsonData = xlsx.utils.sheet_to_json(worksheet) as any[];
 
-                const requiredColumns = ['registerNumber', 'studentName', ...subjectNames];
-                const fileColumns = Object.keys(jsonData[0] || {});
-                const missingColumns = requiredColumns.filter(col => !fileColumns.includes(col));
-
-                if (missingColumns.length > 0) {
-                    setError(`The uploaded file is missing required columns: ${missingColumns.join(', ')}`);
+                if (jsonData.length === 0) {
+                    setError("The uploaded file is empty or couldn't be read.");
                     setIsLoading(false);
                     return;
                 }
-                
-                const parsedData: Student[] = jsonData.map(row => {
-                    const marks: { [subject: string]: number | null } = {};
-                    subjectNames.forEach(subject => {
-                        marks[subject] = row[subject] ? Number(row[subject]) : null;
-                    });
-                    return {
-                        registerNumber: String(row.registerNumber),
-                        studentName: String(row.studentName),
-                        marks,
-                    };
-                });
-                
-                setStudentData(parsedData);
-                const calculatedMetrics = calculateAllMetrics(parsedData, passMark, maxMarks);
-                setMetrics(calculatedMetrics);
+
+                const fileColumns = Object.keys(jsonData[0] || {});
+                setColumns(fileColumns);
+                setRawData(jsonData);
+                setStep('mapColumns');
             } catch (err) {
                 console.error(err);
                 setError('An error occurred while processing the file. Please ensure it is a valid Excel file.');
@@ -80,6 +79,40 @@ export default function StudentScoreAnalyzerPage() {
         };
         reader.readAsArrayBuffer(file);
     };
+
+    const handleMappingSubmit = () => {
+        if (!columnMapping.registerNumber || !columnMapping.studentName || columnMapping.subjects.length === 0) {
+            setError('Please map all required fields: Register Number, Student Name, and at least one Subject.');
+            return;
+        }
+        setError(null);
+        setIsLoading(true);
+        
+        try {
+            const parsedData: Student[] = rawData.map(row => {
+                const marks: { [subject: string]: number | null } = {};
+                columnMapping.subjects.forEach(subjectCol => {
+                    marks[subjectCol] = row[subjectCol] ? Number(row[subjectCol]) : null;
+                });
+                return {
+                    registerNumber: String(row[columnMapping.registerNumber]),
+                    studentName: String(row[columnMapping.studentName]),
+                    marks,
+                };
+            });
+
+            setStudentData(parsedData);
+            const calculatedMetrics = calculateAllMetrics(parsedData, 40, 100, columnMapping.subjects);
+            setMetrics(calculatedMetrics);
+            setStep('report');
+        } catch (err) {
+            console.error(err);
+            setError('An error occurred while applying the column mapping. Please check your selections.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
 
     const handleDownloadPdf = async () => {
         const reportElement = document.getElementById('performance-report');
@@ -98,6 +131,16 @@ export default function StudentScoreAnalyzerPage() {
         pdf.save(`Class_Performance_Report_${date}.pdf`);
     };
 
+    const resetState = () => {
+        setStep('upload');
+        setRawData([]);
+        setColumns([]);
+        setColumnMapping({ registerNumber: '', studentName: '', subjects: [] });
+        setStudentData(null);
+        setMetrics(null);
+        setError(null);
+        setFileName('');
+    };
 
     return (
         <div className="flex min-h-screen w-full flex-col bg-background">
@@ -109,16 +152,22 @@ export default function StudentScoreAnalyzerPage() {
                     </Button>
                 </Link>
                 <h1 className="text-xl font-semibold">Student Score Analyzer</h1>
-                 {metrics && <div className="ml-auto">
-                    <Button onClick={handleDownloadPdf}>
-                        <Download className="mr-2 h-4 w-4" />
-                        Download Report (PDF)
-                    </Button>
-                </div>}
+                {step === 'report' && (
+                    <div className="ml-auto flex items-center gap-4">
+                        <Button onClick={handleDownloadPdf}>
+                            <Download className="mr-2 h-4 w-4" />
+                            Download Report (PDF)
+                        </Button>
+                         <Button onClick={resetState} variant="outline">
+                            <Upload className="mr-2 h-4 w-4" />
+                            Analyze Another File
+                        </Button>
+                    </div>
+                )}
             </header>
             <main className="flex-1 p-4 md:p-6 lg:p-8">
                  <div className="mx-auto w-full max-w-7xl space-y-8">
-                    {!metrics && (
+                    {step === 'upload' && (
                         <Card className="max-w-xl mx-auto">
                             <CardHeader>
                                 <CardTitle>Upload Student Data</CardTitle>
@@ -133,8 +182,8 @@ export default function StudentScoreAnalyzerPage() {
                                         onChange={handleFileUpload}
                                         className="hidden"
                                     />
-                                    <label htmlFor="file-upload" className="flex-1">
-                                        <Button asChild variant="outline">
+                                    <label htmlFor="file-upload" className="w-full">
+                                        <Button asChild variant="outline" className="w-full justify-start text-muted-foreground">
                                             <span>
                                                 <Upload className="mr-2 h-4 w-4"/>
                                                 {fileName || 'Choose a file...'}
@@ -154,15 +203,76 @@ export default function StudentScoreAnalyzerPage() {
                                         <p className="text-sm">{error}</p>
                                     </div>
                                 )}
-                                <div className="text-xs text-muted-foreground pt-4">
-                                    <p className="font-bold">Required columns in Excel:</p>
-                                    <p>registerNumber, studentName, {subjectNames.join(', ')}</p>
-                                </div>
                             </CardContent>
                         </Card>
                     )}
 
-                    {metrics && (
+                    {step === 'mapColumns' && (
+                        <Card className="max-w-2xl mx-auto">
+                            <CardHeader>
+                                <CardTitle>Map Your Columns</CardTitle>
+                                <CardDescription>Tell us which columns in your file correspond to the required fields.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                <div className="space-y-2">
+                                    <Label>Register Number Column</Label>
+                                     <Select onValueChange={(value) => setColumnMapping(prev => ({ ...prev, registerNumber: value }))} value={columnMapping.registerNumber}>
+                                        <SelectTrigger><SelectValue placeholder="Select a column..." /></SelectTrigger>
+                                        <SelectContent>
+                                            {columns.map(col => <SelectItem key={`reg-${col}`} value={col}>{col}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Student Name Column</Label>
+                                    <Select onValueChange={(value) => setColumnMapping(prev => ({ ...prev, studentName: value }))} value={columnMapping.studentName}>
+                                        <SelectTrigger><SelectValue placeholder="Select a column..." /></SelectTrigger>
+                                        <SelectContent>
+                                            {columns.map(col => <SelectItem key={`name-${col}`} value={col}>{col}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Subject Columns (Marks)</Label>
+                                    <CardDescription>Select all columns that contain student marks.</CardDescription>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+                                        {columns
+                                            .filter(c => c !== columnMapping.registerNumber && c !== columnMapping.studentName)
+                                            .map(col => (
+                                            <div key={`sub-${col}`} className="flex items-center space-x-2">
+                                                <Checkbox
+                                                    id={`sub-${col}`}
+                                                    checked={columnMapping.subjects.includes(col)}
+                                                    onCheckedChange={(checked) => {
+                                                        setColumnMapping(prev => ({
+                                                            ...prev,
+                                                            subjects: checked
+                                                                ? [...prev.subjects, col]
+                                                                : prev.subjects.filter(s => s !== col)
+                                                        }));
+                                                    }}
+                                                />
+                                                <label htmlFor={`sub-${col}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                                    {col}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                {error && (
+                                    <div className="flex items-center text-destructive">
+                                        <AlertTriangle className="mr-2 h-4 w-4" />
+                                        <p className="text-sm">{error}</p>
+                                    </div>
+                                )}
+                                <Button onClick={handleMappingSubmit} disabled={isLoading} className="w-full">
+                                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Generate Report'}
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {step === 'report' && metrics && (
                         <div id="performance-report" className="space-y-8">
                              <div className="text-center">
                                 <h2 className="text-3xl font-bold tracking-tight">Performance Overview</h2>
