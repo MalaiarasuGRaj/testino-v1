@@ -8,14 +8,10 @@ const CHART_COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#0088FE'];
 
 const tooltipStyle = {
     backgroundColor: 'hsl(var(--card))',
-    color: '#ffffff',
     border: '1px solid hsl(var(--border))',
     borderRadius: 'var(--radius)',
 };
 
-const itemStyle = {
-    color: '#ffffff',
-};
 
 
 export function SubjectAveragesChart({ data }: { data: any[] }) {
@@ -31,7 +27,7 @@ export function SubjectAveragesChart({ data }: { data: any[] }) {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="subject" />
                         <YAxis />
-                        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'hsl(var(--muted))' }} />
+                        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'hsl(var(--muted))' }} itemStyle={{ color: '#ffffff' }}/>
                         <Legend />
                         <Bar dataKey="average" fill="hsl(var(--primary))" name="Average Mark" />
                     </BarChart>
@@ -54,7 +50,7 @@ export function PassPercentageChart({ data }: { data: any[] }) {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="subject" />
                         <YAxis />
-                        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: 'hsl(var(--muted))' }} />
+                        <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: 'hsl(var(--muted))' }} itemStyle={{ color: '#ffffff' }}/>
                         <Legend />
                         <Line type="monotone" dataKey="passPercentage" stroke="hsl(var(--primary))" name="Pass %" />
                     </LineChart>
@@ -65,6 +61,7 @@ export function PassPercentageChart({ data }: { data: any[] }) {
 }
 
 export function FailureDistributionChart({ data }: { data: any[] }) {
+    const filteredData = data.filter(entry => entry.value > 0);
     return (
         <Card>
             <CardHeader>
@@ -75,7 +72,7 @@ export function FailureDistributionChart({ data }: { data: any[] }) {
                 <ResponsiveContainer width="100%" height={300}>
                     <PieChart>
                         <Pie
-                            data={data}
+                            data={filteredData}
                             cx="50%"
                             cy="50%"
                             labelLine={false}
@@ -85,11 +82,11 @@ export function FailureDistributionChart({ data }: { data: any[] }) {
                             nameKey="name"
                             label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                         >
-                            {data.map((entry, index) => (
+                            {filteredData.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                             ))}
                         </Pie>
-                         <Tooltip contentStyle={tooltipStyle} itemStyle={itemStyle} />
+                         <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#ffffff' }} />
                         <Legend />
                     </PieChart>
                 </ResponsiveContainer>
