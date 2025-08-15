@@ -25,9 +25,9 @@ import Link from 'next/link';
 const formSchema = z.object({
   topics: z.string().min(1, { message: 'Please enter at least one topic.' }),
   description: z.string().max(100, { message: 'Description must not exceed 100 words.' }).optional(),
-  num2MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }),
-  num5MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }),
-  num12MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }),
+  num2MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }).max(20, { message: 'Maximum 20 questions.' }),
+  num5MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }).max(15, { message: 'Maximum 15 questions.' }),
+  num12MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }).max(10, { message: 'Maximum 10 questions.' }),
 });
 
 export type QuestionBankFormValues = z.infer<typeof formSchema>;
@@ -137,7 +137,7 @@ export default function QuestionBankGeneratorPage() {
                       <FormItem>
                         <FormLabel>2-Mark Questions</FormLabel>
                         <FormControl>
-                          <Input type="number" min="1" {...field} />
+                          <Input type="number" min="1" max="20" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -150,7 +150,7 @@ export default function QuestionBankGeneratorPage() {
                       <FormItem>
                         <FormLabel>5-Mark Questions</FormLabel>
                         <FormControl>
-                          <Input type="number" min="1" {...field} />
+                          <Input type="number" min="1" max="15" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -163,7 +163,7 @@ export default function QuestionBankGeneratorPage() {
                       <FormItem>
                         <FormLabel>12-Mark Questions</FormLabel>
                         <FormControl>
-                          <Input type="number" min="1" {...field} />
+                          <Input type="number" min="1" max="10" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
