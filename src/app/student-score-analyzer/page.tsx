@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -27,7 +28,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ThemeToggle } from '@/components/theme-toggle';
 
 
 type Step = 'upload' | 'mapColumns' | 'report';
@@ -229,7 +229,6 @@ export default function StudentScoreAnalyzerPage() {
                 </Link>
                 <h1 className="text-xl font-semibold">Student Score Analyzer</h1>
                 <div className="ml-auto flex items-center gap-2">
-                 <ThemeToggle />
                 {step === 'report' && (
                     <div className="flex items-center gap-4">
                         {aiAnalysis ? (
