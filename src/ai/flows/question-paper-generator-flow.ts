@@ -31,8 +31,8 @@ const QuestionPaperFormValuesSchema = z.object({
 export type QuestionPaperFormValues = z.infer<typeof QuestionPaperFormValuesSchema>;
 
 const TwelveMarkQuestionPartSchema = z.object({
-    partA: z.string().describe("The text for Part A of the question (8 marks)."),
-    partB: z.string().describe("The text for Part B of the question (4 marks)."),
+    partA: z.string().describe("The text for Part A of the question (8 marks), including the K-level tag (e.g., '[K2]')."),
+    partB: z.string().describe("The text for Part B of the question (4 marks), including the K-level tag (e.g., '[K3]')."),
 });
 
 const TwelveMarkQuestionSchema = z.object({
@@ -44,8 +44,8 @@ const TwelveMarkQuestionSchema = z.object({
 const QuestionPaperOutputSchema = z.object({
   title: z.string().describe('A relevant title for the question paper.'),
   totalMarks: z.number().describe('The total marks for the paper.'),
-  sectionA: z.array(z.string()).describe('An array of 2-mark questions.'),
-  sectionB: z.array(z.string()).describe('An array of 5-mark questions.'),
+  sectionA: z.array(z.string()).describe("An array of 2-mark questions, each including a K-level tag (e.g., '[K2]')."),
+  sectionB: z.array(z.string()).describe("An array of 5-mark questions, each including a K-level tag (e.g., '[K3]')."),
   sectionC: z.array(TwelveMarkQuestionSchema).describe('An array of 12-mark questions with internal choices.'),
 });
 export type QuestionPaper = z.infer<typeof QuestionPaperOutputSchema>;
@@ -55,7 +55,7 @@ const generateQuestionPaperPrompt = ai.definePrompt({
   input: { schema: QuestionPaperFormValuesSchema },
   output: { schema: QuestionPaperOutputSchema },
   prompt: `
-    You are an expert in creating formal academic exam papers. Generate a theory-only question paper based on the following specifications.
+    You are an expert in creating formal academic exam papers based on Bloom's Taxonomy. Generate a theory-only question paper based on the following specifications.
 
     Topics: {{{topics}}}
     {{#if description}}
@@ -70,11 +70,13 @@ const generateQuestionPaperPrompt = ai.definePrompt({
     2.  Calculate the total marks: ({{{num2MarkQuestions}}} * 2) + ({{{num5MarkQuestions}}} * 5) + ({{{num12MarkQuestions}}} * 12).
     3.  All questions must be strictly theory-based. Do not generate MCQs, True/False, or fill-in-the-blank questions.
     4.  Use formal, academic, exam-style phrasing (e.g., "Explain...", "Analyze...", "Compare and contrast...").
-    5.  Ensure questions are unique, topic-relevant, and non-repetitive.
-    6.  For each 12-mark question, you must provide an internal choice. Each choice (the main question and the alternative) must be split into two parts: Part A (8 marks) and Part B (4 marks).
-    7.  The output must be a valid JSON object matching the defined schema.
-    8.  Generate exactly the specified number of questions for each section.
-    9.  Do NOT generate an answer key or any difficulty tags.
+    5.  For each section, generate a mix of questions across these Bloom's Taxonomy K-levels: 'K2' (Understand), 'K3' (Apply), and 'K4' (Analyze).
+    6.  Ensure questions are unique, topic-relevant, and non-repetitive.
+    7.  For each 12-mark question, you must provide an internal choice. Each choice (the main question and the alternative) must be split into two parts: Part A (8 marks) and Part B (4 marks).
+    8.  The output must be a valid JSON object matching the defined schema.
+    9.  Generate exactly the specified number of questions for each section.
+    10. Include the taxonomy level tag '[K2]', '[K3]', or '[K4]' directly in the question string of the JSON output for all question parts.
+    11. Do NOT generate an answer key.
     `,
 });
 
