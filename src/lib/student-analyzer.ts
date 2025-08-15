@@ -40,17 +40,21 @@ const getMark = (mark: number | null | undefined): number => mark || 0;
 
 // Calculate metrics for a single subject
 function calculateSubjectMetrics(students: Student[], subject: string, passMark: number, maxMarks: number): SubjectMetric {
-    const marks = students.map(s => getMark(s.marks[subject])).filter(m => m !== undefined);
-    
-    const totalMarks = marks.reduce((sum, mark) => sum + mark, 0);
-    const average = marks.length > 0 ? parseFloat((totalMarks / marks.length).toFixed(2)) : 0;
-    
-    const passCount = marks.filter(mark => mark >= passMark).length;
-    const failCount = marks.length - passCount;
-    const passPercentage = marks.length > 0 ? parseFloat(((passCount / marks.length) * 100).toFixed(2)) : 0;
+    const validMarks = students.map(s => s.marks[subject]).filter(m => m !== null && m !== undefined) as number[];
 
-    const highest = Math.max(...marks, 0);
-    const lowest = Math.min(...marks, 0);
+    if (validMarks.length === 0) {
+        return { subject, average: 0, passCount: 0, failCount: 0, passPercentage: 0, highest: 0, lowest: 0 };
+    }
+    
+    const totalMarks = validMarks.reduce((sum, mark) => sum + mark, 0);
+    const average = parseFloat((totalMarks / validMarks.length).toFixed(2));
+    
+    const passCount = validMarks.filter(mark => mark >= passMark).length;
+    const failCount = validMarks.length - passCount;
+    const passPercentage = parseFloat(((passCount / validMarks.length) * 100).toFixed(2));
+
+    const highest = Math.max(...validMarks);
+    const lowest = Math.min(...validMarks);
 
     return { subject, average, passCount, failCount, passPercentage, highest, lowest };
 }
@@ -114,8 +118,9 @@ export function calculateAllMetrics(students: Student[], passPercentage: number,
     const overallClassAverage = subjectMetrics.length > 0 ? parseFloat((totalAverage / subjectMetrics.length / maxMarks * 100).toFixed(2)) : 0;
     
     const totalPassCount = subjectMetrics.reduce((sum, metric) => sum + metric.passCount, 0);
-    const totalPossiblePasses = totalStudents * subjectNames.length;
-    const overallPassPercentage = totalPossiblePasses > 0 ? parseFloat(((totalPassCount / totalPossiblePasses) * 100).toFixed(2)) : 0;
+    const totalStudentsWithMarks = subjectMetrics.reduce((sum, metric) => sum + (metric.passCount + metric.failCount), 0)
+    const overallPassPercentage = totalStudentsWithMarks > 0 ? parseFloat(((totalPassCount / totalStudentsWithMarks) * 100).toFixed(2)) : 0;
+
 
     const sortedByPerformance = [...subjectMetrics].sort((a, b) => b.passPercentage - a.passPercentage);
     const bestPerformingSubject = sortedByPerformance[0] || { subject: 'N/A', passPercentage: 0 };
