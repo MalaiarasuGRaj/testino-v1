@@ -56,17 +56,16 @@ function calculateSubjectMetrics(students: Student[], subject: string, passMark:
     const sortedStudents = [...validStudents]
         .sort((a, b) => getMark(b.marks[subject]) - getMark(a.marks[subject]));
 
-    const studentRankings = sortedStudents.map((student, index) => {
+    const studentRankings: { rank: number; studentName: string; marks: number }[] = [];
+    sortedStudents.forEach((student, index) => {
         const mark = getMark(student.marks[subject]);
         let rank = index + 1;
-        if (index > 0) {
-            const prevMark = getMark(sortedStudents[index - 1].marks[subject])
-            if(mark === prevMark) {
-                 rank = studentRankings[index-1].rank
-            }
+        if (index > 0 && mark === getMark(sortedStudents[index - 1].marks[subject])) {
+            rank = studentRankings[index - 1].rank;
         }
-        return { rank, studentName: student.studentName, marks: mark };
+        studentRankings.push({ rank, studentName: student.studentName, marks: mark });
     });
+
 
     return { subject, average, passCount, failCount, passPercentage, highest, lowest, studentRankings };
 }
