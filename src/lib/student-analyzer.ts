@@ -117,8 +117,9 @@ function calculateFailureDistribution(students: Student[], passMark: number, sub
 
 
 // Main function to calculate all metrics
-export function calculateAllMetrics(students: Student[], passMark: number, maxMarks: number, subjectNames: string[]): AllMetrics {
+export function calculateAllMetrics(students: Student[], passPercentage: number, maxMarks: number, subjectNames: string[]): AllMetrics {
     const totalStudents = students.length;
+    const passMark = (maxMarks * passPercentage) / 100;
 
     const subjectMetrics = subjectNames.map(subject => 
         calculateSubjectMetrics(students, subject, passMark, maxMarks)
@@ -130,7 +131,7 @@ export function calculateAllMetrics(students: Student[], passMark: number, maxMa
     const totalPassPercentage = subjectMetrics.reduce((sum, metric) => sum + metric.passPercentage, 0);
     const overallPassPercentage = subjectMetrics.length > 0 ? parseFloat((totalPassPercentage / subjectMetrics.length).toFixed(2)) : 0;
 
-    const bestPerformingSubject = [...subjectMetrics].sort((a, b) => b.passPercentage - a.passPercentage)[0];
+    const bestPerformingSubject = [...subjectMetrics].sort((a, b) => b.passPercentage - a.passPercentage)[0] || { subject: 'N/A', passPercentage: 0 };
 
     const classRanking = calculateClassRanking(students, passMark, subjectNames);
     

@@ -33,6 +33,8 @@ export default function StudentScoreAnalyzerPage() {
     const [rawData, setRawData] = useState<any[]>([]);
     const [columns, setColumns] = useState<string[]>([]);
     const [columnMapping, setColumnMapping] = useState<ColumnMapping>({ registerNumber: '', studentName: '', subjects: [] });
+    const [maxMarks, setMaxMarks] = useState<number>(100);
+    const [passPercentage, setPassPercentage] = useState<number>(40);
     const [studentData, setStudentData] = useState<Student[] | null>(null);
     const [metrics, setMetrics] = useState<ReturnType<typeof calculateAllMetrics> | null>(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -85,6 +87,15 @@ export default function StudentScoreAnalyzerPage() {
             setError('Please map all required fields: Register Number, Student Name, and at least one Subject.');
             return;
         }
+        if (passPercentage < 0 || passPercentage > 100) {
+            setError('Pass Percentage must be between 0 and 100.');
+            return;
+        }
+        if (maxMarks <= 0) {
+            setError('Maximum Marks must be greater than 0.');
+            return;
+        }
+
         setError(null);
         setIsLoading(true);
         
@@ -102,7 +113,7 @@ export default function StudentScoreAnalyzerPage() {
             });
 
             setStudentData(parsedData);
-            const calculatedMetrics = calculateAllMetrics(parsedData, 40, 100, columnMapping.subjects);
+            const calculatedMetrics = calculateAllMetrics(parsedData, passPercentage, maxMarks, columnMapping.subjects);
             setMetrics(calculatedMetrics);
             setStep('report');
         } catch (err) {
@@ -136,6 +147,8 @@ export default function StudentScoreAnalyzerPage() {
         setRawData([]);
         setColumns([]);
         setColumnMapping({ registerNumber: '', studentName: '', subjects: [] });
+        setMaxMarks(100);
+        setPassPercentage(40);
         setStudentData(null);
         setMetrics(null);
         setError(null);
@@ -208,34 +221,37 @@ export default function StudentScoreAnalyzerPage() {
                     )}
 
                     {step === 'mapColumns' && (
-                        <Card className="max-w-2xl mx-auto">
+                        <Card className="max-w-3xl mx-auto">
                             <CardHeader>
-                                <CardTitle>Map Your Columns</CardTitle>
-                                <CardDescription>Tell us which columns in your file correspond to the required fields.</CardDescription>
+                                <CardTitle>Configure Your Analysis</CardTitle>
+                                <CardDescription>Map your data columns and set the analysis parameters.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
-                                <div className="space-y-2">
-                                    <Label>Register Number Column</Label>
-                                     <Select onValueChange={(value) => setColumnMapping(prev => ({ ...prev, registerNumber: value }))} value={columnMapping.registerNumber}>
-                                        <SelectTrigger><SelectValue placeholder="Select a column..." /></SelectTrigger>
-                                        <SelectContent>
-                                            {columns.map(col => <SelectItem key={`reg-${col}`} value={col}>{col}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <Label>Register Number Column</Label>
+                                        <Select onValueChange={(value) => setColumnMapping(prev => ({ ...prev, registerNumber: value }))} value={columnMapping.registerNumber}>
+                                            <SelectTrigger><SelectValue placeholder="Select a column..." /></SelectTrigger>
+                                            <SelectContent>
+                                                {columns.map(col => <SelectItem key={`reg-${col}`} value={col}>{col}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Student Name Column</Label>
+                                        <Select onValueChange={(value) => setColumnMapping(prev => ({ ...prev, studentName: value }))} value={columnMapping.studentName}>
+                                            <SelectTrigger><SelectValue placeholder="Select a column..." /></SelectTrigger>
+                                            <SelectContent>
+                                                {columns.map(col => <SelectItem key={`name-${col}`} value={col}>{col}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <Label>Student Name Column</Label>
-                                    <Select onValueChange={(value) => setColumnMapping(prev => ({ ...prev, studentName: value }))} value={columnMapping.studentName}>
-                                        <SelectTrigger><SelectValue placeholder="Select a column..." /></SelectTrigger>
-                                        <SelectContent>
-                                            {columns.map(col => <SelectItem key={`name-${col}`} value={col}>{col}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
+
+                                <div className="space-y-4">
                                     <Label>Subject Columns (Marks)</Label>
-                                    <CardDescription>Select all columns that contain student marks.</CardDescription>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+                                    <CardDescription>Select all columns that contain student marks for analysis.</CardDescription>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
                                         {columns
                                             .filter(c => c !== columnMapping.registerNumber && c !== columnMapping.studentName)
                                             .map(col => (
@@ -259,6 +275,31 @@ export default function StudentScoreAnalyzerPage() {
                                         ))}
                                     </div>
                                 </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                                      <div className="space-y-2">
+                                        <Label htmlFor="max-marks">Maximum Marks</Label>
+                                        <Input 
+                                            id="max-marks" 
+                                            type="number" 
+                                            value={maxMarks} 
+                                            onChange={(e) => setMaxMarks(Number(e.target.value))}
+                                            placeholder="e.g., 100"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="pass-percentage">Pass Percentage (%)</Label>
+                                        <Input 
+                                            id="pass-percentage" 
+                                            type="number" 
+                                            value={passPercentage} 
+                                            onChange={(e) => setPassPercentage(Number(e.target.value))}
+                                            placeholder="e.g., 40"
+                                        />
+                                    </div>
+                                </div>
+
+
                                 {error && (
                                     <div className="flex items-center text-destructive">
                                         <AlertTriangle className="mr-2 h-4 w-4" />
