@@ -1,5 +1,7 @@
+
 import { ToolCard } from '@/components/tool-card';
 import { ClipboardEdit, Library, Newspaper, BarChart3 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Home() {
   const tools = [
@@ -8,24 +10,28 @@ export default function Home() {
       description: 'Quickly create quizzes from your topics and descriptions. Supports MCQ, True/False, fill-in-the-blanks, and short answer questions with customizable difficulty.',
       icon: <ClipboardEdit className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
+      href: '/quiz-generator',
     },
     {
       title: 'Question Bank Generator',
       description: 'Build a large repository of theory-based questions in 2, 5, and 12-mark formats. Perfect for long-term academic use.',
       icon: <Library className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
+      href: '#',
     },
     {
       title: 'Question Paper Generator',
       description: 'Generate fully formatted exam papers with sections for 2-mark, 5-mark, and 12-mark questions, including sub-parts and internal choices.',
       icon: <Newspaper className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
+      href: '#',
     },
     {
       title: 'Student Score Analyzer',
       description: 'Analyze student performance with visual reports, identify weak areas, and improve learning outcomes.',
       icon: <BarChart3 className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
+      href: '#',
     },
   ];
 
@@ -43,13 +49,14 @@ export default function Home() {
         <main>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {tools.map((tool) => (
-              <ToolCard
-                key={tool.title}
-                title={tool.title}
-                description={tool.description}
-                icon={tool.icon}
-                buttonLabel={tool.buttonLabel}
-              />
+              <Link href={tool.href} key={tool.title} className="no-underline">
+                <ToolCard
+                  title={tool.title}
+                  description={tool.description}
+                  icon={tool.icon}
+                  buttonLabel={tool.buttonLabel}
+                />
+              </Link>
             ))}
           </div>
         </main>
