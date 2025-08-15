@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { generatePerformanceAnalysis, downloadPerformanceReportDocx } from '@/ai/flows/student-analyzer-flow';
+import { generatePerformanceAnalysis, downloadPerformanceReportPdf } from '@/ai/flows/student-analyzer-flow';
 import { Separator } from '@/components/ui/separator';
 import {
   AlertDialog,
@@ -158,19 +158,19 @@ export default function StudentScoreAnalyzerPage() {
         if (!aiAnalysis) return;
         
         const date = new Date().toLocaleDateString('en-CA');
-        const docxFileName = `Testino_Performance_Report_${date}.docx`;
+        const pdfFileName = `Testino_Performance_Report_${date}.pdf`;
         try {
-            const docxBlob = await downloadPerformanceReportDocx(aiAnalysis, docxFileName);
-            const url = URL.createObjectURL(docxBlob);
+            const pdfBlob = await downloadPerformanceReportPdf(aiAnalysis, pdfFileName);
+            const url = URL.createObjectURL(pdfBlob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = docxFileName;
+            a.download = pdfFileName;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         } catch(e) {
-            console.error("failed to download docx", e);
+            console.error("failed to download pdf", e);
         }
     };
 

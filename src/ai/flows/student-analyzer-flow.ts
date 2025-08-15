@@ -4,21 +4,14 @@
  * @fileOverview An AI agent for analyzing student performance and generating insights.
  * 
  * - generatePerformanceAnalysis - A function that uses an LLM to generate a textual analysis of student metrics.
- * - downloadPerformanceReportDocx - A function that converts the AI-generated analysis into a DOCX file.
+ * - downloadPerformanceReportPdf - A function that converts the AI-generated analysis into a PDF file.
  * - AllMetrics - The input type for the generatePerformanceAnalysis function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { AllMetrics } from '@/lib/student-analyzer';
-import {
-  Document,
-  Packer,
-  Paragraph,
-  TextRun,
-  HeadingLevel,
-  AlignmentType,
-} from 'docx';
+import { jsPDF } from 'jspdf';
 
 
 const PerformanceAnalysisInputSchema = z.any();
@@ -73,53 +66,52 @@ export async function generatePerformanceAnalysis(input: AllMetrics): Promise<Pe
 }
 
 
-export async function downloadPerformanceReportDocx(analysisText: string, fileName: string): Promise<Blob> {
+export async function downloadPerformanceReportPdf(analysisText: string, fileName: string): Promise<Blob> {
+    const doc = new jsPDF();
     const reportTitle = "Student Performance Analysis Report";
     const date = new Date().toLocaleDateString('en-CA');
 
-    // Simple markdown to docx conversion
-    const paragraphs: Paragraph[] = [];
+    doc.setFontSize(18);
+    doc.text(reportTitle, 105, 20, { align: 'center' });
+    doc.setFontSize(11);
+    doc.text(`Date: ${date}`, 105, 28, { align: 'center' });
+
+    let yPos = 40;
+    const margin = 15;
+    const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+
     const lines = analysisText.split('\n');
 
-    for(const line of lines) {
+    for (const line of lines) {
+        if (yPos > 280) { // Add new page if content overflows
+            doc.addPage();
+            yPos = 20;
+        }
+
         if (line.startsWith('## ')) {
-            paragraphs.push(new Paragraph({
-                text: line.substring(3),
-                heading: HeadingLevel.HEADING_2,
-                spacing: { before: 200, after: 100 },
-            }));
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            const text = line.substring(3);
+            const splitText = doc.splitTextToSize(text, maxWidth);
+            doc.text(splitText, margin, yPos);
+            yPos += (splitText.length * 7) + 4; // Add extra space after heading
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(11);
         } else if (line.startsWith('- ')) {
-             paragraphs.push(new Paragraph({
-                text: line.substring(2),
-                bullet: {
-                    level: 0,
-                },
-                 style: 'ListParagraph'
-            }));
+            const text = line.substring(2);
+            const splitText = doc.splitTextToSize(text, maxWidth - 5); // Indent list items
+            doc.text(`• ${splitText[0]}`, margin + 5, yPos);
+            if (splitText.length > 1) {
+                 doc.text(splitText.slice(1), margin + 5, yPos + 5);
+                 yPos += (splitText.length * 5);
+            }
+            yPos += 5;
         } else if (line.trim() !== '') {
-            paragraphs.push(new Paragraph({ text: line }));
+            const splitText = doc.splitTextToSize(line, maxWidth);
+            doc.text(splitText, margin, yPos);
+            yPos += (splitText.length * 5) + 2;
         }
     }
 
-
-    const doc = new Document({
-        sections: [{
-            children: [
-                new Paragraph({
-                    text: reportTitle,
-                    heading: HeadingLevel.TITLE,
-                    alignment: AlignmentType.CENTER,
-                }),
-                 new Paragraph({
-                    text: `Date: ${date}`,
-                    alignment: AlignmentType.CENTER,
-                    spacing: { after: 400 },
-                }),
-                ...paragraphs,
-            ],
-        }],
-    });
-
-    const blob = await Packer.toBlob(doc);
-    return blob;
+    return doc.output('blob');
 }
