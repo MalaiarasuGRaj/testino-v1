@@ -44,7 +44,7 @@ export function QuestionPaperPreview({ questionPaper }: QuestionPaperPreviewProp
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-bold">{questionPaper.title}</CardTitle>
         <p className="text-lg font-medium">Total Marks: {questionPaper.totalMarks}</p>
-        <p className="text-sm text-muted-foreground px-4 pt-2">Instructions: Answer all questions. All questions carry equal marks. Use neat and legible handwriting.</p>
+        <p className="text-sm text-muted-foreground px-4 pt-2">Instructions: Answer all questions. Use neat and legible handwriting.</p>
       </CardHeader>
       <CardContent className="px-6 py-4">
         <Section title="Section A – 2-Mark Questions" questions={questionPaper.sectionA} />

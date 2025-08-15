@@ -31,7 +31,7 @@ export default function Home() {
       description: 'Analyze student performance with visual reports, identify weak areas, and improve learning outcomes.',
       icon: <BarChart3 className="h-10 w-10 text-primary" />,
       buttonLabel: 'Begin',
-      href: '#',
+      href: '/student-score-analyzer',
     },
   ];
 

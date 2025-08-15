@@ -119,7 +119,7 @@ export async function downloadQuestionPaperDocx(qp: QuestionPaper, topic: string
                     alignment: AlignmentType.CENTER,
                 }),
                 new Paragraph({
-                    text: "Instructions: Answer all questions. All questions carry equal marks. Use neat and legible handwriting.",
+                    text: "Instructions: Answer all questions. Use neat and legible handwriting.",
                     style: 'Normal',
                     alignment: AlignmentType.LEFT,
                     spacing: { after: 200 },
