@@ -24,7 +24,7 @@ import Link from 'next/link';
 
 const formSchema = z.object({
   topics: z.string().min(1, { message: 'Please enter at least one topic.' }),
-  description: z.string().min(50, {message: 'Description must be at least 50 words.'}).max(100, { message: 'Description must not exceed 100 words.' }),
+  description: z.string().max(100, { message: 'Description must not exceed 100 words.' }).optional(),
   num2MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }),
   num5MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }),
   num12MarkQuestions: z.coerce.number().int().min(1, { message: 'Please enter a number greater than or equal to 1.' }),
@@ -117,10 +117,10 @@ export default function QuestionPaperGeneratorPage() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Paper Description</FormLabel>
+                    <FormLabel>Paper Description (Optional)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Provide context for the AI (50-100 words)."
+                        placeholder="Provide context for the AI (max 100 words)."
                         className="resize-none"
                         {...field}
                       />

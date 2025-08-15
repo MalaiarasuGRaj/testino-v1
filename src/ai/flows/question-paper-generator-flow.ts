@@ -23,7 +23,7 @@ import {
 // Zod schema for the form input
 const QuestionPaperFormValuesSchema = z.object({
   topics: z.string().min(1, { message: 'Please enter at least one topic.' }),
-  description: z.string().min(50, {message: 'Description must be at least 50 words.'}).max(100, { message: 'Description must not exceed 100 words.' }),
+  description: z.string().max(100, { message: 'Description must not exceed 100 words.' }).optional(),
   num2MarkQuestions: z.coerce.number().int().min(1, { message: 'Must be at least 1.' }),
   num5MarkQuestions: z.coerce.number().int().min(1, { message: 'Must be at least 1.' }),
   num12MarkQuestions: z.coerce.number().int().min(1, { message: 'Must be at least 1.' }),
@@ -58,7 +58,9 @@ const generateQuestionPaperPrompt = ai.definePrompt({
     You are an expert in creating formal academic exam papers. Generate a theory-only question paper based on the following specifications.
 
     Topics: {{{topics}}}
+    {{#if description}}
     Paper Description: {{{description}}}
+    {{/if}}
     Number of 2-Mark Questions: {{{num2MarkQuestions}}}
     Number of 5-Mark Questions: {{{num5MarkQuestions}}}
     Number of 12-Mark Questions: {{{num12MarkQuestions}}}
