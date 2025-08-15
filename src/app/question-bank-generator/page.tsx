@@ -68,7 +68,7 @@ export default function QuestionBankGeneratorPage() {
         const url = URL.createObjectURL(docxBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `QuestionBank_${form.getValues().topics.split(',')[0].trim()}_${new Date().toISOString().split('T')[0]}.docx`;
+        a.download = `Testino_qb_${form.getValues().topics.split(',')[0].trim()}.docx`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
