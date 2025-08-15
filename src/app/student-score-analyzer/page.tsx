@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ThemeToggle } from '@/components/theme-toggle';
 
 
 type Step = 'upload' | 'mapColumns' | 'report';
@@ -207,8 +208,10 @@ export default function StudentScoreAnalyzerPage() {
                     </Button>
                 </Link>
                 <h1 className="text-xl font-semibold">Student Score Analyzer</h1>
+                <div className="ml-auto flex items-center gap-2">
+                 <ThemeToggle />
                 {step === 'report' && (
-                    <div className="ml-auto flex items-center gap-4">
+                    <div className="flex items-center gap-4">
                         {aiAnalysis ? (
                              <Button onClick={handleDownloadReport}>
                                 <Download className="mr-2 h-4 w-4" />
@@ -235,14 +238,23 @@ export default function StudentScoreAnalyzerPage() {
                         </Button>
                     </div>
                 )}
+                </div>
             </header>
             <main className="flex-1 p-4 md:p-6 lg:p-8">
                  <div className="mx-auto w-full max-w-7xl space-y-8">
                     {step === 'upload' && (
                         <Card className="max-w-xl mx-auto">
-                            <CardHeader>
-                                <CardTitle>Upload Student Data</CardTitle>
-                                <CardDescription>Select an Excel (.xlsx) file with student scores to begin the analysis.</CardDescription>
+                            <CardHeader className="flex flex-row items-start justify-between">
+                                <div>
+                                    <CardTitle>Upload Student Data</CardTitle>
+                                    <CardDescription>Select an Excel (.xlsx) file with student scores to begin.</CardDescription>
+                                </div>
+                                <a href="/sample-student-data.xlsx" download>
+                                    <Button variant="outline">
+                                        <Download className="mr-2 h-4 w-4" />
+                                        Download Sample
+                                    </Button>
+                                </a>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                  <div className="flex items-center space-x-2">
